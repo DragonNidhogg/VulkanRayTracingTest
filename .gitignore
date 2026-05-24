@@ -1,0 +1,48 @@
+# ============================================================
+#  Vulkan Ray Tracing — .gitignore
+# ============================================================
+
+# ── 构建产物 ─────────────────────────────────────────────
+build/
+out/
+cmake-build-*/
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+
+# ── 编译好的着色器（二进制，不入库）─────────────────────
+shaders/slang.spv
+shaders/vert.spv
+shaders/frag.spv
+**/*.spv
+
+# ── 大型资源文件（使用 Git LFS 或手动下载）──────────────
+# OBJ 模型（6.5 MB）
+models/plant_on_table.obj
+
+# 纹理（每张 4~8 MB，共 ~23 MB）
+textures/plant_on_table_textures/nettle_plant_diff_4k.png
+textures/plant_on_table_textures/potted_plant_02_pot_diff_1k.png
+textures/plant_on_table_textures/wooden_picnic_table_bottom_diff_1k.png
+textures/plant_on_table_textures/wooden_picnic_table_top_diff_1k.png
+
+# ── IDE / 编辑器 ─────────────────────────────────────────
+.vs/
+.vscode/settings.json
+.idea/
+*.user
+*.suo
+*.sln.docdata
+CMakeSettings.json
+
+# ── OS 垃圾 ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Python 脚本（文档工具，非项目代码）──────────────────
+*.pyc
+__pycache__/
