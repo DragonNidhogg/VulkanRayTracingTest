@@ -111,14 +111,14 @@ set(TEXTURE_NAMES
     wooden_picnic_table_top_diff_1k.png
 )
 foreach(TEX ${TEXTURE_NAMES})
-    set(TEX_SRC "${CMAKE_SOURCE_DIR}/textures/plant_on_table_textures/${TEX}")
+    set(TEX_SRC "${CMAKE_SOURCE_DIR}/textures/${TEX}")
     if(EXISTS "${TEX_SRC}")
         add_custom_command(TARGET VulkanRayTracing POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E make_directory
-                "${RUNTIME_DIR}/textures/plant_on_table_textures"
+                "${RUNTIME_DIR}/textures"
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 "${TEX_SRC}"
-                "${RUNTIME_DIR}/textures/plant_on_table_textures/${TEX}"
+                "${RUNTIME_DIR}/textures/${TEX}"
             COMMENT "Copying texture: ${TEX}"
         )
     endif()

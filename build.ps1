@@ -4,7 +4,7 @@
 
 param(
     [string]$BuildType = "Release",
-    [string]$Generator = "Visual Studio 17 2022"
+    [string]$Generator = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -36,13 +36,26 @@ if (-not (Test-Path $ObjFile)) {
     Write-Warning ""
     Write-Warning "  Missing: models\plant_on_table.obj"
     Write-Warning "  The program will not run without this file."
-    Write-Warning "  Download from: https://github.com/Overv/VulkanTutorial (assets/)"
     Write-Warning ""
 }
 
 # ── CMake 配置 ───────────────────────────────────────────
 Write-Host "Configuring with CMake..." -ForegroundColor Yellow
-cmake -S $ProjectDir -B $BuildDir -G $Generator -A x64
+
+$CMakeArgs = @("-S", $ProjectDir, "-B", $BuildDir)
+
+# 自动检测并应用本地 vcpkg 工具链以加载 glfw3, glm, tinyobjloader 等依赖包
+$VcpkgToolchain = "E:/LearnVulkan/vcpkg/scripts/buildsystems/vcpkg.cmake"
+if (Test-Path $VcpkgToolchain) {
+    Write-Host "Found vcpkg toolchain! Applying: $VcpkgToolchain" -ForegroundColor Gray
+    $CMakeArgs += "-DCMAKE_TOOLCHAIN_FILE=$VcpkgToolchain"
+}
+
+if ($Generator) {
+    $CMakeArgs += @("-G", $Generator, "-A", "x64")
+}
+
+cmake $CMakeArgs
 if ($LASTEXITCODE -ne 0) { Write-Error "CMake configure failed."; exit 1 }
 
 # ── CMake 编译 ───────────────────────────────────────────
@@ -53,5 +66,13 @@ if ($LASTEXITCODE -ne 0) { Write-Error "Build failed."; exit 1 }
 
 Write-Host ""
 Write-Host "Build successful!" -ForegroundColor Green
-Write-Host "Executable: $BuildDir\$BuildType\VulkanRayTracing.exe" -ForegroundColor Green
+$ExePath = Join-Path $BuildDir "$BuildType\VulkanRayTracing.exe"
+Write-Host "Executable: $ExePath" -ForegroundColor Green
+
+# ── 自动运行程序 ─────────────────────────────────────────
+if (Test-Path $ExePath) {
+    Write-Host "Starting VulkanRayTracing.exe..." -ForegroundColor Cyan
+    # 使用 Start-Process 并在 build 文件夹下运行，以确保模型和贴图等资源文件能被正确加载
+    Start-Process -FilePath $ExePath -WorkingDirectory $BuildDir
+}
 Write-Host ""
