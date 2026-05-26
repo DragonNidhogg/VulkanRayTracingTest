@@ -35,15 +35,12 @@ find_program(SLANGC_EXECUTABLE slangc
 )
 
 set(SHADERS_DIR "${CMAKE_BINARY_DIR}/shaders")
-set(SLANG_SOURCE "${CMAKE_SOURCE_DIR}/shaders/38_ray_tracing.slang")
+set(SLANG_SOURCE "${CMAKE_SOURCE_DIR}/shaders/ray_tracing.slang")
 set(SLANG_OUTPUT "${SHADERS_DIR}/slang.spv")
 
 add_custom_command(
-    OUTPUT  "${SHADERS_DIR}"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${SHADERS_DIR}"
-)
-add_custom_command(
     OUTPUT  "${SLANG_OUTPUT}"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${SHADERS_DIR}"
     COMMAND ${SLANGC_EXECUTABLE}
             "${SLANG_SOURCE}"
             -target spirv
@@ -54,7 +51,7 @@ add_custom_command(
             -entry fragMain
             -o slang.spv
     WORKING_DIRECTORY "${SHADERS_DIR}"
-    DEPENDS "${SHADERS_DIR}" "${SLANG_SOURCE}"
+    DEPENDS "${SLANG_SOURCE}"
     COMMENT "Compiling Slang shader -> slang.spv"
     VERBATIM
 )
@@ -109,6 +106,7 @@ set(TEXTURE_NAMES
     potted_plant_02_pot_diff_1k.png
     wooden_picnic_table_bottom_diff_1k.png
     wooden_picnic_table_top_diff_1k.png
+    skybox.png
 )
 foreach(TEX ${TEXTURE_NAMES})
     set(TEX_SRC "${CMAKE_SOURCE_DIR}/textures/${TEX}")

@@ -29,14 +29,30 @@ textures/plant_on_table_textures/potted_plant_02_pot_diff_1k.png
 textures/plant_on_table_textures/wooden_picnic_table_bottom_diff_1k.png
 textures/plant_on_table_textures/wooden_picnic_table_top_diff_1k.png
 
-# ── IDE / 编辑器 ─────────────────────────────────────────
+# ── IDE / 编辑器与本地缓存 ─────────────────────────────────
 .vs/
-.vscode/settings.json
+.vscode/
 .idea/
 *.user
 *.suo
 *.sln.docdata
+*.vc.db
+*.opendb
+ipch/
 CMakeSettings.json
+
+# ── CMake 根目录防错配置（防止在根目录下误运行 CMake） ──────
+CMakeCache.txt
+CMakeFiles/
+CMakeDefs.txt
+Makefile
+cmake_install.cmake
+vcpkg_installed/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.dir/
 
 # ── OS 垃圾 ──────────────────────────────────────────────
 .DS_Store

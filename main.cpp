@@ -99,6 +99,7 @@ struct PushConstant
 {
 	uint32_t materialIndex;
 	uint32_t reflective;
+	uint32_t skyboxIndex;
 };
 
 class VulkanRaytracingApplication
@@ -145,6 +146,7 @@ class VulkanRaytracingApplication
 	std::vector<vk::raii::DeviceMemory> textureImageMemories;
 	std::vector<vk::raii::ImageView>    textureImageViews;
 	vk::raii::Sampler                   textureSampler = nullptr;
+	uint32_t                            skyboxTextureIndex = 0;
 
 	std::vector<Vertex>    vertices;
 	std::vector<uint32_t>  indices;
@@ -980,6 +982,15 @@ class VulkanRaytracingApplication
 				std::cout << "No texture for material: " << material.name << std::endl;
 			}
 		}
+
+		// Load skybox texture
+		std::string skyboxPath = "textures/skybox.png";
+		std::cout << "Loading skybox texture: " << skyboxPath << std::endl;
+		auto [skyboxImg, skyboxMem] = createTextureImage(skyboxPath);
+		textureImages.push_back(std::move(skyboxImg));
+		textureImageMemories.push_back(std::move(skyboxMem));
+		textureImageViews.emplace_back(createTextureImageView(textureImages.back()));
+		skyboxTextureIndex = static_cast<uint32_t>(textureImageViews.size() - 1);
 	}
 
 	void createVertexBuffer()
@@ -1305,7 +1316,7 @@ class VulkanRaytracingApplication
 		    vk::DescriptorPoolSize(vk::DescriptorType::eAccelerationStructureKHR, MAX_FRAMES_IN_FLIGHT),
 		    vk::DescriptorPoolSize(vk::DescriptorType::eStorageBuffer, MAX_FRAMES_IN_FLIGHT * 3),        // indices, UVs, instance LUT
 		    vk::DescriptorPoolSize(vk::DescriptorType::eSampler, MAX_FRAMES_IN_FLIGHT),
-		    vk::DescriptorPoolSize(vk::DescriptorType::eSampledImage, (uint32_t) materials.size())};
+		    vk::DescriptorPoolSize(vk::DescriptorType::eSampledImage, static_cast<uint32_t>(textureImageViews.size()))};
 		vk::DescriptorPoolCreateInfo poolInfo{
 		    .flags = vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet |
 		             vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind,
@@ -1609,7 +1620,8 @@ class VulkanRaytracingApplication
 			// TASK09: Bindless resources
 			PushConstant pushConstant = {
 			    .materialIndex = sub.materialID < 0 ? 0u : static_cast<uint32_t>(sub.materialID),
-			    .reflective    = sub.reflective};
+			    .reflective    = sub.reflective,
+			    .skyboxIndex   = skyboxTextureIndex};
 			commandBuffer.pushConstants<PushConstant>(pipelineLayout, vk::ShaderStageFlagBits::eFragment, 0, pushConstant);
 
 			commandBuffer.drawIndexed(sub.indexCount, 1, sub.indexOffset, 0, 0);
